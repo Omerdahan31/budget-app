@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <!-- Ring gradient: purple to magenta -->
+    <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A29BFE"/>
+      <stop offset="40%" stop-color="#6C5CE7"/>
+      <stop offset="100%" stop-color="#E84393"/>
+    </linearGradient>
+    <!-- Inner golden glow -->
+    <radialGradient id="inner-glow" cx="0.5" cy="0.55" r="0.45">
+      <stop offset="0%" stop-color="transparent"/>
+      <stop offset="60%" stop-color="transparent"/>
+      <stop offset="85%" stop-color="#B8A9F0" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#D4C8FF" stop-opacity="0.15"/>
+    </radialGradient>
+    <!-- Outer purple glow -->
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="1.8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <!-- Soft outer aura -->
+    <radialGradient id="aura" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="65%" stop-color="transparent"/>
+      <stop offset="90%" stop-color="#6C5CE7" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Light background -->
+  <rect width="48" height="48" rx="10" fill="#F5F5F7"/>
+
+  <!-- Subtle outer aura -->
+  <circle cx="24" cy="24" r="22" fill="url(#aura)"/>
+
+  <!-- Main ring with gap -->
+  <circle cx="24" cy="24" r="15" fill="none" stroke="url(#ring-grad)" stroke-width="4.5"
+          stroke-linecap="round" stroke-dasharray="85 9" filter="url(#glow)"/>
+
+  <!-- Inner glow -->
+  <circle cx="24" cy="24" r="17" fill="url(#inner-glow)"/>
+
+  <!-- Subtle ring borders -->
+  <circle cx="24" cy="24" r="17.5" fill="none" stroke="#E5E7EB" stroke-width="0.5" stroke-opacity="0.4"/>
+  <circle cx="24" cy="24" r="10.5" fill="none" stroke="#E5E7EB" stroke-width="0.4" stroke-opacity="0.2"/>
+</svg>

@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@theme {
+  /* ===== Light Theme =====
+     Clean, white, professional. Purple accent for brand.
+  */
+
+  /* Backgrounds */
+  --color-bg:       #F5F5F7;
+  --color-card:     #FFFFFF;
+  --color-card2:    #F0F0F5;
+  --color-surface:  #E8E8F0;
+
+  /* Brand Purple */
+  --color-accent:   #6C5CE7;
+  --color-accent2:  #5A4BD4;
+  --color-accent-glow: rgba(108, 92, 231, 0.15);
+
+  /* Semantic */
+  --color-success:  #10B981;
+  --color-warning:  #F59E0B;
+  --color-danger:   #EF4444;
+  --color-danger-soft: rgba(239, 68, 68, 0.08);
+
+  /* Text - dark on light */
+  --color-text:     #1A1A2E;
+  --color-text2:    #6B7280;
+  --color-text3:    #9CA3AF;
+
+  /* Borders */
+  --color-border:   #E5E7EB;
+  --color-border2:  #D1D5DB;
+
+  /* Gamification */
+  --color-gold:     #F59E0B;
+  --color-confetti: #EC4899;
+
+  /* Spending ring */
+  --color-ring-safe:    #10B981;
+  --color-ring-caution: #F59E0B;
+  --color-ring-danger:  #EF4444;
+}
+
+html {
+  direction: rtl;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'tnum' 1;
+  min-height: 100vh;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Prevent iOS zooming on inputs */
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+select,
+textarea {
+  font-size: 16px;
+}
+
+/* Hide scrollbar */
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ============= Animations ============= */
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes celebrationPop {
+  0% { opacity: 0; transform: scale(0.5); }
+  50% { transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes confettiFall {
+  0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+}
+
+@keyframes slideInFromBottom {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInFromRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes slideOutToRight {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-slide { animation: fadeSlideIn 0.2s ease forwards; }
+.animate-celebration { animation: celebrationPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+.animate-spin { animation: spin 1s linear infinite; }
+.animate-slide-up { animation: slideInFromBottom 0.25s ease forwards; }
+.animate-drawer-in { animation: slideInFromRight 0.25s ease forwards; }
+.animate-drawer-out { animation: slideOutToRight 0.2s ease forwards; }
+.animate-fade-in { animation: fadeIn 0.2s ease forwards; }
+
+/* Stagger */
+.stagger-1 { animation-delay: 0ms; }
+.stagger-2 { animation-delay: 60ms; }
+.stagger-3 { animation-delay: 120ms; }
+.stagger-4 { animation-delay: 180ms; }
+
+/* Striped pattern for over-budget bars */
+.bar-striped {
+  background-image: repeating-linear-gradient(
+    -45deg, transparent, transparent 3px,
+    rgba(255, 255, 255, 0.25) 3px, rgba(255, 255, 255, 0.25) 6px
+  );
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
