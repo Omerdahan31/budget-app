@@ -51,11 +51,18 @@ export function useOnboarding(userId: string | undefined): OnboardingData & Onbo
 
     const { data, error } = await supabase
       .from('user_settings')
-      .select('onboarding_state, onboarding_mode, intent, display_name, partner_name, salary_amount, partner_salary, num_children, savings_goal_type, savings_goal_amount, onboarding_completed_at')
+      .select('*')
       .eq('user_id', userId)
       .single()
 
     if (error || !data) {
+      console.error('useOnboarding: failed to load settings', error)
+      setLoading(false)
+      return
+    }
+
+    // If onboarding fields don't exist yet (migration not run), use defaults
+    if (!('onboarding_state' in data)) {
       setLoading(false)
       return
     }

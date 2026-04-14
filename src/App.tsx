@@ -68,7 +68,9 @@ export default function App() {
   }
 
   // Onboarding gate — show onboarding for new users who haven't completed it
-  if (!settings.onboarding_completed_at) {
+  // Check if onboarding fields exist (SQL migration ran) and user hasn't completed
+  const needsOnboarding = 'onboarding_completed_at' in settings && !settings.onboarding_completed_at
+  if (needsOnboarding) {
     return (
       <IconContext.Provider value={{ size: 20, weight: 'duotone' }}>
         <Onboarding
