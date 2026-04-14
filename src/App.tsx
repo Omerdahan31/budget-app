@@ -44,6 +44,9 @@ export default function App() {
     await updateStreak()
   }, [addTransaction, updateStreak])
 
+  // DEBUG — remove after fixing
+  console.log('[App] state:', { user: user?.id, authLoading, settingsLoading, txLoading, debtsLoading, settings: settings ? { onboarding_completed_at: settings.onboarding_completed_at, onboarding_state: (settings as any).onboarding_state } : null })
+
   // Auth loading
   if (authLoading) {
     return (
