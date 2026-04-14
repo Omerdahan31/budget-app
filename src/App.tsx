@@ -26,7 +26,7 @@ import { CelebrationOverlay } from './components/ui/CelebrationOverlay'
 import type { CategoryKey, NewTransaction } from './lib/types'
 
 export default function App() {
-  const { user, loading: authLoading, signIn, signUp, signInWithGoogle, signInWithApple, signOut } = useAuth()
+  const { user, loading: authLoading, signIn, signUp, signInWithGoogle, signOut } = useAuth()
   const { settings, loading: settingsLoading, updateSettings } = useSettings(user?.id)
   const { transactions, loading: txLoading, addTransaction, deleteTransaction, currentMonth } = useTransactions(user?.id)
   const { debts, loading: debtsLoading } = useDebts(user?.id)
@@ -55,7 +55,7 @@ export default function App() {
   }
 
   if (!user) {
-    return <AuthPage onSignIn={signIn} onSignUp={signUp} onSignInWithGoogle={signInWithGoogle} onSignInWithApple={signInWithApple} />
+    return <AuthPage onSignIn={signIn} onSignUp={signUp} onSignInWithGoogle={signInWithGoogle} />
   }
 
   if (settingsLoading || txLoading || debtsLoading || !settings) {

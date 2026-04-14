@@ -51,18 +51,10 @@ export function useAuth() {
     if (error) throw error
   }
 
-  async function signInWithApple() {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'apple',
-      options: { redirectTo: window.location.origin },
-    })
-    if (error) throw error
-  }
-
   async function signOut() {
     const { error } = await supabase.auth.signOut()
     if (error) throw error
   }
 
-  return { ...auth, signUp, signIn, signInWithGoogle, signInWithApple, signOut }
+  return { ...auth, signUp, signIn, signInWithGoogle, signOut }
 }
