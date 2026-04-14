@@ -7,7 +7,7 @@ interface CardProps {
 
 export function Card({ children, className = '' }: CardProps) {
   return (
-    <div className={`bg-card rounded-xl p-4 mb-3 border border-border ${className}`}>
+    <div className={`glass-card rounded-[1.5rem] p-5 mb-4 ${className}`}>
       {children}
     </div>
   )
@@ -20,7 +20,7 @@ interface CardTitleProps {
 
 export function CardTitle({ children, action }: CardTitleProps) {
   return (
-    <div className="text-sm text-text2 mb-2.5 flex justify-between items-center">
+    <div className="text-[15px] font-semibold text-text mb-4 flex justify-between items-center">
       <span>{children}</span>
       {action}
     </div>

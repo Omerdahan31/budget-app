@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
-import type { CategoryKey, CategoryDef, FixedExpense, QuickExpense } from './types'
+import type { CategoryKey, CategoryDef, FixedExpense, QuickExpense, SavingsType } from './types'
 import {
   ShoppingCartIcon, ForkKnifeIcon, ConfettiIcon, DeviceMobileIcon, GasPumpIcon, PackageIcon,
   HouseSimpleIcon, BankIcon, HandCoinsIcon, CreditCardIcon, WifiHighIcon, TrendDownIcon,
   FireIcon, BarbellIcon, TrophyIcon, SparkleIcon, CrownIcon,
+  PiggyBankIcon, BriefcaseIcon, GraduationCapIcon, TrendUpIcon,
 } from '@phosphor-icons/react'
 
 // ============= Salary =============
@@ -107,3 +108,16 @@ export const TOAST_DURATIONS: Record<string, number> = {
   info: 3000,
   celebration: 4000,
 }
+
+// ============= Savings Types =============
+export const SAVINGS_TYPES: Record<SavingsType, { name: string; icon: ReactNode; color: string }> = {
+  pension:        { name: 'פנסיה',            icon: <PiggyBankIcon />,     color: '#6366F1' },
+  provident:      { name: 'קרן גמל',          icon: <BriefcaseIcon />,     color: '#8B5CF6' },
+  education_fund: { name: 'קרן השתלמות',      icon: <GraduationCapIcon />, color: '#10B981' },
+  investment:     { name: 'השקעה פרטית',      icon: <TrendUpIcon />,       color: '#F59E0B' },
+}
+
+export const HEBREW_MONTHS = [
+  'ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני',
+  'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳',
+]

@@ -7,20 +7,23 @@ import { useDebts } from './hooks/useDebts'
 import { useToast } from './hooks/useToast'
 import { useStreaks } from './hooks/useStreaks'
 import { useApiKey } from './hooks/useApiKey'
+import { useSavings } from './hooks/useSavings'
+import { useStockHoldings } from './hooks/useStockHoldings'
+import { useExchangeRate } from './hooks/useExchangeRate'
 import { STREAK_MESSAGES, STREAK_ICONS } from './lib/constants'
 import { AuthPage } from './components/auth/AuthPage'
+import { Onboarding } from './components/onboarding/Onboarding'
 import { Header } from './components/layout/Header'
-import { DrawerMenu } from './components/layout/TabBar'
+import { TabBar, type AppTabKey } from './components/layout/TabBar'
 import { Dashboard } from './components/dashboard/Dashboard'
 import { EditBudgetsModal } from './components/dashboard/EditBudgetsModal'
 import { AddExpense } from './components/add-expense/AddExpense'
 import { History } from './components/history/History'
-import { Debts } from './components/debts/Debts'
+import { Wealth } from './components/wealth/Wealth'
 import { Settings } from './components/settings/Settings'
 import { ToastContainer } from './components/ui/Toast'
-import { FAB } from './components/ui/FAB'
 import { CelebrationOverlay } from './components/ui/CelebrationOverlay'
-import type { TabKey, CategoryKey, NewTransaction } from './lib/types'
+import type { CategoryKey, NewTransaction } from './lib/types'
 
 export default function App() {
   const { user, loading: authLoading, signIn, signUp, signOut } = useAuth()
@@ -30,7 +33,10 @@ export default function App() {
   const { toasts, showToast, dismissToast } = useToast()
   const { streak, updateStreak, celebrationMilestone, dismissCelebration } = useStreaks(user?.id)
   const apiKey = useApiKey(user?.id)
-  const [activeTab, setActiveTab] = useState<TabKey>('dashboard')
+  const { accounts, snapshots, loading: savingsLoading, addAccount, updateAccount, deleteAccount, updateBalance } = useSavings(user?.id)
+  const { holdings, loading: holdingsLoading, addHolding, deleteHolding } = useStockHoldings(user?.id)
+  const { usdIlsRate } = useExchangeRate()
+  const [activeTab, setActiveTab] = useState<AppTabKey>('home')
   const [editBudgetsOpen, setEditBudgetsOpen] = useState(false)
 
   const handleAddTransaction = useCallback(async (tx: NewTransaction) => {
@@ -61,17 +67,46 @@ export default function App() {
     )
   }
 
+  // Onboarding gate — show onboarding for new users who haven't completed it
+  if (!settings.onboarding_completed_at) {
+    return (
+      <IconContext.Provider value={{ size: 20, weight: 'duotone' }}>
+        <Onboarding
+          userId={user.id}
+          displayName={settings.display_name}
+          onComplete={() => {
+            // Force settings reload to pick up onboarding_completed_at
+            window.location.reload()
+          }}
+          onLogin={() => {
+            // User clicked "already have account" — they're already logged in,
+            // so just reload to check if they completed onboarding before
+            window.location.reload()
+          }}
+          onAddTransaction={async (amount, category, description) => {
+            await addTransaction({ amount, category, description, month: currentMonth })
+            await updateStreak()
+          }}
+        />
+      </IconContext.Provider>
+    )
+  }
+
   return (
     <IconContext.Provider value={{ size: 20, weight: 'duotone' }}>
     <div dir="rtl" className="min-h-screen bg-bg text-text max-w-2xl mx-auto shadow-xl">
-      <Header transactions={transactions} settings={settings} streak={streak} />
+      <Header transactions={transactions} settings={settings} streak={streak} onOpenSettings={() => setActiveTab('settings')} />
 
       <div key={activeTab} className="animate-fade-slide">
-        {activeTab === 'dashboard' && (
+        {activeTab === 'home' && (
           <Dashboard
             transactions={transactions}
             settings={settings}
             onEditBudgets={() => setEditBudgetsOpen(true)}
+            savingsAccounts={accounts}
+            stockHoldings={holdings}
+            debts={debts}
+            usdIlsRate={usdIlsRate}
           />
         )}
 
@@ -81,17 +116,41 @@ export default function App() {
             transactions={transactions}
             settings={settings}
             onAdd={handleAddTransaction}
-            onNavigate={setActiveTab}
+            onNavigate={() => setActiveTab('home')}
             showToast={showToast}
           />
         )}
 
-        {activeTab === 'history' && (
+        {activeTab === 'spending' && (
           <History transactions={transactions} onDelete={deleteTransaction} />
         )}
 
-        {activeTab === 'debts' && (
-          <Debts debts={debts} settings={settings} />
+        {activeTab === 'together' && (
+          <div className="p-8 text-center text-text2 pt-16">
+             <div className="w-16 h-16 bg-accent/10 text-accent rounded-full flex items-center justify-center mx-auto mb-4">
+                <IconContext.Provider value={{ size: 32, weight: "duotone" }}>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" viewBox="0 0 256 256"><path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,222.06a8,8,0,0,0,15.23,5.17,80,80,0,0,1,130.48,0,8,8,0,0,0,15.23-5.17A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.47,114.06a95.83,95.83,0,0,0-47.22-64.14,60,60,0,1,0-66.5,0,8,8,0,0,0,10.6,11.84,44,44,0,1,1,61.3,0,8,8,0,0,0,10.6-11.84,80,80,0,0,1,34.82,62.88,8,8,0,0,0,15.23,5.17Z"></path></svg>
+                </IconContext.Provider>
+             </div>
+             <h2 className="text-xl font-bold text-text mb-2 animate-fade-in">ביחד</h2>
+             <p className="animate-fade-in text-sm" style={{ animationDelay: '100ms' }}>המרחב המשותף שלכם נבנה ממש עכשיו. בקרוב תוכלו לראות ולהתנהל פה יחד.</p>
+          </div>
+        )}
+
+        {activeTab === 'wealth' && (
+          <Wealth
+            accounts={accounts}
+            snapshots={snapshots}
+            holdings={holdings}
+            usdIlsRate={usdIlsRate}
+            loading={savingsLoading || holdingsLoading}
+            onAddAccount={addAccount}
+            onUpdateAccount={updateAccount}
+            onDeleteAccount={deleteAccount}
+            onUpdateBalance={updateBalance}
+            onAddHolding={addHolding}
+            onDeleteHolding={deleteHolding}
+          />
         )}
 
         {activeTab === 'settings' && (
@@ -106,14 +165,7 @@ export default function App() {
         )}
       </div>
 
-      <FAB onClick={() => setActiveTab('add')} visible={activeTab !== 'add'} />
-
-      <DrawerMenu
-        active={activeTab}
-        onChange={setActiveTab}
-        streak={streak}
-        onSignOut={signOut}
-      />
+      <TabBar active={activeTab} onChange={setActiveTab} />
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
 

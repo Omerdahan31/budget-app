@@ -73,6 +73,8 @@ export function useTransactions(userId: string | undefined) {
       category: tx.category,
       description: tx.description,
       month: currentMonth,
+      ownership: 'personal',
+      household_id: null,
     }
 
     // Optimistic update

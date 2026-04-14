@@ -8,7 +8,7 @@ interface SummaryGridProps {
 }
 
 export function SummaryGrid({ transactions, settings }: SummaryGridProps) {
-  const salary = getSalary(settings.salary_raised)
+  const salary = getSalary(settings.salary_raised, settings.salary_amount)
   const fixed = getFixedTotal()
   const spent = getTotalSpent(transactions)
 
@@ -27,9 +27,10 @@ export function SummaryGrid({ transactions, settings }: SummaryGridProps) {
 
 function SummaryBox({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
-    <div className="bg-card rounded-xl p-3 text-center border border-border">
-      <div className="text-[10px] text-text2 mb-0.5">{label}</div>
-      <div className={`text-base font-bold ${color || ''}`} dir="ltr">{value}</div>
+    <div className="glass-card rounded-[1.25rem] p-3 md:p-4 text-center relative overflow-hidden transition-transform duration-300 active:scale-95 group">
+      <div className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+      <div className="text-[11px] font-medium text-text2 mb-1 relative z-10">{label}</div>
+      <div className={`text-lg md:text-xl font-extrabold ${color || 'text-text'} relative z-10`} dir="ltr">{value}</div>
     </div>
   )
 }

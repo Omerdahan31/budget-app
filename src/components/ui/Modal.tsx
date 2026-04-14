@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 interface ModalProps {
   open: boolean
@@ -11,27 +12,29 @@ interface ModalProps {
 export function Modal({ open, onClose, title, children, actions }: ModalProps) {
   if (!open) return null
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[300] flex justify-center items-center"
+      className="fixed inset-0 bg-black/70 backdrop-blur-md z-[9999] flex justify-center items-center"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
+      style={{ isolation: 'isolate' }}
     >
       <div
-        className="bg-card/90 backdrop-blur-xl rounded-2xl p-6 w-[90%] max-w-md
-          border border-border2 shadow-2xl animate-fade-slide"
+        className="!bg-white rounded-[1.5rem] p-6 w-[90%] max-w-md
+          border border-border/50 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.25)] animate-fade-slide"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 id="modal-title" className="text-lg font-semibold mb-4">{title}</h3>
+        <h3 id="modal-title" className="text-xl font-bold text-text mb-4">{title}</h3>
         {children}
         {actions && (
-          <div className="flex gap-2 mt-4">
+          <div className="flex gap-3 mt-5">
             {actions}
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

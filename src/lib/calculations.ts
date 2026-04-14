@@ -1,4 +1,4 @@
-import type { Transaction, CategoryKey } from './types'
+import type { Transaction, CategoryKey, SavingsAccount, StockHolding, Debt } from './types'
 import { BASE_SALARY, RAISED_SALARY, FIXED_EXPENSES, CATEGORIES } from './constants'
 
 /**
@@ -19,9 +19,11 @@ export function getCurrentMonth(): string {
 }
 
 /**
- * Get salary based on raise status.
+ * Get salary. Uses salary_amount from onboarding if set,
+ * falls back to legacy salary_raised toggle.
  */
-export function getSalary(salaryRaised: boolean): number {
+export function getSalary(salaryRaised: boolean, salaryAmount?: number | null): number {
+  if (salaryAmount && salaryAmount > 0) return salaryAmount
   return salaryRaised ? RAISED_SALARY : BASE_SALARY
 }
 
@@ -68,8 +70,9 @@ export function getSpentByCategory(transactions: Transaction[]): Record<Category
 export function getAvailableBudget(
   salaryRaised: boolean,
   totalSpent: number,
+  salaryAmount?: number | null,
 ): number {
-  return getSalary(salaryRaised) - getFixedTotal() - totalSpent
+  return getSalary(salaryRaised, salaryAmount) - getFixedTotal() - totalSpent
 }
 
 /**
@@ -126,6 +129,21 @@ export function formatNIS(amount: number): string {
 }
 
 /**
+ * Format a number as USD currency string.
+ */
+export function formatUSD(amount: number): string {
+  return `$${Math.abs(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
+/**
+ * Format amount based on currency code.
+ */
+export function formatCurrency(amount: number, currency: string): string {
+  if (currency === 'USD') return formatUSD(amount)
+  return formatNIS(amount)
+}
+
+/**
  * "Safe to spend" - the primary metric.
  * Conservative estimate: min of salary-based remaining and budget-based remaining.
  */
@@ -133,8 +151,9 @@ export function getSafeToSpend(
   salaryRaised: boolean,
   totalSpent: number,
   budgets: Record<CategoryKey, number>,
+  salaryAmount?: number | null,
 ): number {
-  const salaryBased = getAvailableBudget(salaryRaised, totalSpent)
+  const salaryBased = getAvailableBudget(salaryRaised, totalSpent, salaryAmount)
   const budgetBased = getTotalBudget(budgets) - totalSpent
   return Math.max(0, Math.min(salaryBased, budgetBased))
 }
@@ -200,4 +219,49 @@ export function getBarStatusTiered(pct: number): 'ok' | 'warn' | 'caution' | 'ov
   if (pct >= 90) return 'caution'
   if (pct >= 70) return 'warn'
   return 'ok'
+}
+
+// ============= Savings calculations =============
+
+export function getTotalSavings(accounts: SavingsAccount[]): number {
+  return accounts.reduce((sum, a) => sum + a.current_balance, 0)
+}
+
+export function getTotalMonthlyContributions(accounts: SavingsAccount[]): number {
+  return accounts.reduce((sum, a) => sum + a.monthly_employee + a.monthly_employer, 0)
+}
+
+/**
+ * Get total stock portfolio value in ILS.
+ * Converts USD holdings using the provided exchange rate.
+ */
+export function getStockPortfolioValue(holdings: StockHolding[], usdIlsRate?: number | null): number {
+  return holdings.reduce((sum, h) => {
+    const value = h.quantity * h.current_price
+    if (h.currency === 'USD' && usdIlsRate) return sum + value * usdIlsRate
+    return sum + value
+  }, 0)
+}
+
+/**
+ * Get total stock PnL in ILS.
+ */
+export function getStockPnL(holdings: StockHolding[], usdIlsRate?: number | null): number {
+  return holdings.reduce((sum, h) => {
+    const pnl = (h.current_price - h.avg_buy_price) * h.quantity
+    if (h.currency === 'USD' && usdIlsRate) return sum + pnl * usdIlsRate
+    return sum + pnl
+  }, 0)
+}
+
+export function getNetWorth(
+  accounts: SavingsAccount[],
+  holdings: StockHolding[],
+  debts: Debt[],
+  usdIlsRate?: number | null,
+): number {
+  const savings = getTotalSavings(accounts)
+  const stocks = getStockPortfolioValue(holdings, usdIlsRate)
+  const debtsTotal = debts.reduce((sum, d) => sum + d.remaining_amount, 0)
+  return savings + stocks - debtsTotal
 }
